@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>XWORM - XX</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg:#0e1117; --card:#151c2c; --card2:#1a2235;
+  --blue:#1a6bdb; --blue2:#2a7ef5; --blue-light:#4a9eff; --cyan:#00eeff;
+  --orange:#f5a623; --red:#e84040; --green:#2ecc71;
+  --text:#d0dff5; --muted:#5a6a8a; --border:#1e2d4a; --border2:#1a3a5c;
+}
+body { background:var(--bg); color:var(--text); font-family:'Rajdhani',sans-serif; max-width:420px; margin:0 auto; min-height:100vh; overflow-x:hidden; }
+
+/* ── TOPBAR ── */
+.topbar { display:flex; align-items:center; justify-content:space-between; padding:14px 16px 12px; background:rgba(14,17,23,0.97); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:200; backdrop-filter:blur(10px); }
+.topbar-left { display:flex; align-items:center; gap:12px; }
+.topbar-title { font-family:'Share Tech Mono',monospace; font-size:15px; color:#fff; letter-spacing:1.5px; }
+.topbar-right { display:flex; align-items:center; gap:14px; color:var(--text); }
+.icon-btn { cursor:pointer; display:flex; align-items:center; justify-content:center; position:relative; }
+.bell-dot::after { content:''; position:absolute; top:-1px; right:-1px; width:7px; height:7px; background:var(--blue2); border-radius:50%; border:1.5px solid var(--bg); }
+.profile-circle { width:28px; height:28px; background:var(--card2); border-radius:50%; border:1.5px solid var(--blue); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+
+/* ── SIDEBAR DRAWER ── */
+.drawer-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:300; backdrop-filter:blur(3px); }
+.drawer-overlay.open { display:block; animation:fadeOv 0.25s ease; }
+@keyframes fadeOv { from{opacity:0} to{opacity:1} }
+
+.drawer {
+  position:fixed; top:0; left:-100%; width:75%; max-width:300px; height:100%;
+  background:var(--card); z-index:301;
+  transition:left 0.32s cubic-bezier(0.32,0.72,0,1);
+  display:flex; flex-direction:column; overflow:hidden;
+}
+.drawer.open { left:0; }
+
+.drawer-header {
+  position:relative; height:160px; overflow:hidden; flex-shrink:0;
+}
+.drawer-header-img {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  filter:brightness(0.35) saturate(1.2);
+}
+.drawer-header-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(to bottom, transparent 30%, var(--card) 100%);
+}
+.drawer-header-content {
+  position:absolute; bottom:0; left:0; right:0; padding:16px 18px;
+}
+.drawer-app-name { font-family:'Orbitron',monospace; font-size:18px; font-weight:900; color:#fff; letter-spacing:1px; }
+.drawer-user-info { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--cyan); margin-top:4px; letter-spacing:0.5px; }
+
+.drawer-menu { flex:1; padding:8px 0; overflow-y:auto; }
+.drawer-item {
+  display:flex; align-items:center; gap:16px; padding:16px 20px;
+  font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:600; color:var(--text);
+  cursor:pointer; transition:background 0.15s;
+  border-bottom:1px solid rgba(30,45,74,0.3);
+}
+.drawer-item:hover { background:rgba(42,126,245,0.08); }
+.drawer-item svg { color:var(--blue2); flex-shrink:0; }
+
+.drawer-divider { height:1px; background:var(--border); margin:8px 0; }
+
+.drawer-credits { padding:16px 20px; }
+.drawer-credits-title {
+  display:flex; align-items:center; gap:8px;
+  font-family:'Orbitron',monospace; font-size:13px; font-weight:700; color:#fff;
+  margin-bottom:12px;
+  border-left:3px solid var(--blue2); padding-left:10px;
+}
+.drawer-credit-line { font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--muted); margin-bottom:6px; }
+.drawer-credit-line span { color:var(--blue2); }
+
+/* ── PAGES ── */
+.page { display:none; padding-bottom:90px; }
+.page.active { display:block; animation:fadeIn 0.22s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── HOME ── */
+.welcome-card { margin:14px 14px 0; background:linear-gradient(135deg,#1855b8,#1a6bdb 50%,#2a7ef5); border-radius:16px; padding:18px 18px 16px; box-shadow:0 6px 30px rgba(26,107,219,0.4); position:relative; overflow:hidden; }
+.welcome-card::before { content:''; position:absolute; top:-40px; right:-40px; width:160px; height:160px; background:rgba(255,255,255,0.06); border-radius:50%; }
+.welcome-card::after { content:''; position:absolute; bottom:-30px; left:30%; width:120px; height:120px; background:rgba(255,255,255,0.04); border-radius:50%; }
+.wc-top { display:flex; align-items:center; gap:12px; margin-bottom:16px; position:relative; z-index:1; }
+.wc-app-icon { width:44px; height:44px; background:rgba(255,255,255,0.18); border-radius:10px; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+.wc-label { font-family:'Share Tech Mono',monospace; font-size:11px; color:rgba(255,255,255,0.7); letter-spacing:1px; margin-bottom:3px; }
+.wc-title { font-family:'Orbitron',monospace; font-size:15px; font-weight:700; color:#fff; }
+.wc-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; position:relative; z-index:1; }
+.stat-box { background:rgba(255,255,255,0.12); border-radius:10px; padding:10px 14px; backdrop-filter:blur(4px); }
+.stat-label { display:flex; align-items:center; gap:6px; font-family:'Share Tech Mono',monospace; font-size:10px; color:rgba(255,255,255,0.65); margin-bottom:4px; }
+.stat-val { font-family:'Orbitron',monospace; font-size:22px; font-weight:700; color:#fff; }
+.sec-title { font-family:'Rajdhani',sans-serif; font-size:18px; font-weight:700; color:#fff; margin:20px 14px 12px; }
+.slider-wrap { position:relative; margin:0 14px; border-radius:14px; overflow:hidden; height:210px; box-shadow:0 4px 24px rgba(0,0,0,0.5); }
+.slider-track { display:flex; height:100%; transition:transform 0.45s cubic-bezier(0.4,0,0.2,1); will-change:transform; }
+.slide { flex-shrink:0; width:100%; height:100%; position:relative; }
+.slide img { width:100%; height:100%; object-fit:cover; display:block; }
+.slide-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,0.75),transparent 55%); }
+.slide-info { position:absolute; bottom:14px; left:16px; }
+.slide-title { font-family:'Share Tech Mono',monospace; font-size:14px; color:#fff; margin-bottom:4px; }
+.slide-sub { font-family:'Share Tech Mono',monospace; font-size:10px; color:rgba(255,255,255,0.65); }
+.slider-dots { position:absolute; bottom:12px; right:14px; display:flex; gap:5px; }
+.dot { width:6px; height:6px; border-radius:3px; background:rgba(255,255,255,0.35); transition:all 0.3s; cursor:pointer; }
+.dot.active { width:18px; background:#fff; }
+.slider-btn { position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.45); border:none; color:#fff; width:32px; height:32px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:10; }
+.slider-btn.prev{left:10px} .slider-btn.next{right:10px}
+.stats-grid { margin:0 14px; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.acc-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 14px; display:flex; align-items:center; gap:14px; cursor:pointer; transition:border-color 0.2s,box-shadow 0.2s; }
+.acc-card:hover { border-color:var(--blue); box-shadow:0 0 14px rgba(26,107,219,0.2); }
+.acc-card.full { grid-column:1/-1; }
+.acc-icon { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.acc-icon.blue{background:rgba(26,107,219,0.18)} .acc-icon.red{background:rgba(232,64,64,0.18)} .acc-icon.orange{background:rgba(245,166,35,0.18)}
+.acc-label { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--muted); margin-bottom:5px; }
+.acc-val { font-family:'Orbitron',monospace; font-size:14px; font-weight:700; }
+.acc-val.blue{color:var(--blue-light)} .acc-val.red{color:var(--red)} .acc-val.orange{color:var(--orange)}
+
+/* ── WHATSAPP PAGE ── */
+.profile-hero { margin:14px 14px 0; border-radius:16px; overflow:hidden; position:relative; height:200px; border:1px solid var(--border2); box-shadow:0 0 30px rgba(0,100,255,0.2); }
+.hero-fallback { position:absolute; inset:0; background:linear-gradient(135deg,#05001a,#0a0535 20%,#120060 40%,#1a0080 55%,#0d1a6b 70%,#040010); z-index:0; }
+.yt-bg { position:absolute; inset:-30px -60px; width:calc(100% + 120px); height:calc(100% + 60px); pointer-events:none; filter:blur(3px) brightness(0.35) saturate(1.4); overflow:hidden; z-index:1; }
+.yt-bg iframe { width:100%; height:100%; border:none; }
+.hero-grid { position:absolute; inset:0; z-index:2; background-image:linear-gradient(rgba(0,170,255,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,170,255,0.06) 1px,transparent 1px); background-size:28px 28px; }
+.hero-glow { position:absolute; inset:0; z-index:2; background:radial-gradient(ellipse 60% 80% at 50% 110%,rgba(0,140,255,0.4),transparent 60%),radial-gradient(ellipse 100% 40% at 50% -10%,rgba(0,80,200,0.3),transparent 70%); }
+.hero-overlay { position:absolute; inset:0; z-index:3; background:linear-gradient(to bottom,rgba(14,17,23,0.5),transparent 30%,transparent 60%,rgba(14,17,23,0.7)); }
+.hero-content { position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+.profile-pill { background:rgba(0,0,0,0.5); border:1px solid rgba(0,170,255,0.5); border-radius:20px; padding:4px 18px; font-family:'Orbitron',monospace; font-size:11px; color:var(--cyan); letter-spacing:2px; backdrop-filter:blur(6px); display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+.avatar-ring { position:relative; width:74px; height:74px; }
+.avatar-ring::before { content:''; position:absolute; inset:-3px; border-radius:50%; background:conic-gradient(var(--cyan),var(--blue2),var(--blue),var(--cyan)); animation:spin 3s linear infinite; z-index:0; }
+@keyframes spin { to{transform:rotate(360deg)} }
+.avatar-ring img { position:relative; z-index:1; width:100%; height:100%; border-radius:50%; object-fit:cover; border:3px solid var(--bg); }
+.avatar-ring::after { content:''; position:absolute; bottom:3px; right:3px; width:12px; height:12px; background:var(--green); border-radius:50%; border:2px solid var(--bg); z-index:2; box-shadow:0 0 8px var(--green); }
+.hero-username { font-family:'Orbitron',monospace; font-size:19px; font-weight:900; color:#fff; text-shadow:0 0 20px rgba(0,170,255,0.7); letter-spacing:1px; }
+.hero-badges { display:flex; align-items:center; gap:8px; }
+.badge-role { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--text); background:rgba(0,0,0,0.5); border:1px solid var(--border2); border-radius:6px; padding:3px 10px; }
+.badge-exp { font-family:'Share Tech Mono',monospace; font-size:10px; color:#fff; background:linear-gradient(90deg,var(--blue2),var(--cyan)); border-radius:6px; padding:3px 10px; font-weight:700; }
+.hero-dots { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); display:flex; gap:5px; z-index:5; }
+.h-dot { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,0.25); }
+.h-dot.active { background:var(--cyan); box-shadow:0 0 6px var(--cyan); }
+.bug-card { margin:14px 14px 0; background:linear-gradient(135deg,#0a1830,#0d2040 50%,#102248); border:1px solid var(--border2); border-radius:14px; padding:16px 18px; display:flex; align-items:center; gap:14px; position:relative; overflow:hidden; }
+.bug-card::before { content:''; position:absolute; inset:-1px; border-radius:15px; background:linear-gradient(90deg,var(--blue2),var(--cyan),var(--blue2)); background-size:200% 100%; z-index:-1; animation:borderMove 3s linear infinite; opacity:0.5; }
+@keyframes borderMove { 0%{background-position:0% 50%} 100%{background-position:200% 50%} }
+.bug-icon-wrap { width:52px; height:52px; background:linear-gradient(135deg,#075e54,#128c7e); border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 4px 16px rgba(18,140,126,0.4); }
+.bug-title { font-family:'Orbitron',monospace; font-size:16px; font-weight:700; color:#fff; letter-spacing:1px; margin-bottom:4px; }
+.bug-status { font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--muted); }
+.bug-status .active-txt { color:var(--green); text-shadow:0 0 8px var(--green); }
+.bug-dots { margin-left:auto; color:var(--muted); cursor:pointer; }
+.form-section { margin:14px 14px 0; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px 18px; position:relative; }
+.corner-dot { position:absolute; width:4px; height:4px; border-radius:50%; background:var(--blue2); opacity:0.5; }
+.corner-dot.tl{top:8px;left:8px} .corner-dot.tr{top:8px;right:8px} .corner-dot.bl{bottom:8px;left:8px} .corner-dot.br{bottom:8px;right:8px}
+.field-label { font-family:'Orbitron',monospace; font-size:11px; font-weight:700; color:var(--cyan); letter-spacing:2px; margin-bottom:10px; text-shadow:0 0 10px rgba(0,238,255,0.4); }
+.field-wrap { position:relative; margin-bottom:20px; }
+.field-input { width:100%; background:rgba(0,10,30,0.6); border:1px solid var(--border2); border-radius:10px; padding:14px 44px 14px 16px; font-family:'Share Tech Mono',monospace; font-size:13px; color:var(--text); outline:none; transition:border-color 0.3s,box-shadow 0.3s; }
+.field-input::placeholder { color:var(--muted); }
+.field-input:focus { border-color:var(--blue2); box-shadow:0 0 0 2px rgba(0,170,255,0.15); }
+.field-corner { position:absolute; top:50%; right:14px; transform:translateY(-50%); color:var(--muted); }
+
+/* Collapsed select + expand */
+.method-select-btn {
+  width:100%; background:rgba(0,10,30,0.6); border:1px solid var(--border2);
+  border-radius:10px; padding:14px 16px; margin-bottom:0;
+  font-family:'Share Tech Mono',monospace; font-size:13px; color:var(--text);
+  cursor:pointer; display:flex; align-items:center; justify-content:space-between;
+  transition:border-color 0.3s; user-select:none;
+}
+.method-select-btn.expanded { border-radius:10px 10px 0 0; border-color:var(--blue2); }
+.method-select-btn svg { transition:transform 0.3s; color:var(--blue2); }
+.method-select-btn.expanded svg { transform:rotate(180deg); }
+.method-list-wrap {
+  display:none; border:1px solid var(--blue2); border-top:none;
+  border-radius:0 0 10px 10px; overflow:hidden; margin-bottom:20px;
+}
+.method-list-wrap.open { display:block; animation:dropIn 0.2s ease; }
+@keyframes dropIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+.method-list-item { padding:15px 18px; font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:600; color:var(--muted); cursor:pointer; border-bottom:1px solid rgba(26,58,92,0.4); background:rgba(0,10,30,0.6); transition:background 0.15s,color 0.15s; }
+.method-list-item:last-child { border-bottom:none; }
+.method-list-item:active { background:rgba(42,126,245,0.1); }
+.method-list-item.active { color:#fff; border-left:3px solid var(--blue2); padding-left:15px; background:rgba(26,107,219,0.15); }
+.method-wrap { margin-bottom:20px; }
+
+.send-btn { width:100%; background:linear-gradient(90deg,#0055ff,#00aaff 50%,#00eeff); border:none; border-radius:12px; padding:17px; font-family:'Orbitron',monospace; font-size:15px; font-weight:700; color:#fff; letter-spacing:2px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 4px 24px rgba(0,150,255,0.5); transition:transform 0.15s,opacity 0.2s; position:relative; overflow:hidden; text-shadow:0 1px 4px rgba(0,0,0,0.3); }
+.send-btn::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent); transform:translateX(-100%); animation:shimmer 2.5s infinite; }
+@keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+.send-btn:active { transform:scale(0.97); opacity:0.9; }
+
+/* ── TOOLS PAGE ── */
+.misc-card { margin:14px 14px 0; background:linear-gradient(135deg,#0a1830,#0d2040 60%,#102248); border:1px solid var(--border2); border-radius:14px; padding:16px 18px; display:flex; align-items:center; gap:14px; box-shadow:0 0 20px rgba(0,100,255,0.15); position:relative; overflow:hidden; }
+.misc-card::before { content:''; position:absolute; inset:-1px; border-radius:15px; background:linear-gradient(90deg,var(--blue2),var(--cyan),var(--blue2)); background-size:200% 100%; z-index:-1; animation:borderMove 3s linear infinite; opacity:0.5; }
+.misc-icon { width:52px; height:52px; background:linear-gradient(135deg,#1a56db,#2a7ef5); border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 4px 16px rgba(26,86,219,0.5); }
+.misc-info { flex:1; }
+.misc-title { font-family:'Orbitron',monospace; font-size:17px; font-weight:700; color:#fff; }
+.misc-sub { font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--muted); margin-top:3px; }
+.misc-role-badge { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--cyan); border:1px solid rgba(0,238,255,0.4); border-radius:20px; padding:4px 12px; white-space:nowrap; }
+.tools-grid { margin:14px 14px 0; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.tool-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px 18px 18px; cursor:pointer; transition:border-color 0.2s,box-shadow 0.2s,transform 0.15s; position:relative; overflow:hidden; }
+.tool-card::before { content:''; position:absolute; top:-30px; right:-30px; width:80px; height:80px; background:rgba(42,126,245,0.06); border-radius:50%; }
+.tool-card:active { transform:scale(0.97); }
+.tool-card:hover { border-color:var(--blue); box-shadow:0 0 20px rgba(26,107,219,0.2); }
+.tool-icon-wrap { width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; margin-bottom:14px; }
+.tool-icon-wrap.blue { background:linear-gradient(135deg,#1a56db,#2a7ef5); box-shadow:0 4px 14px rgba(26,86,219,0.4); }
+.tool-name { font-family:'Orbitron',monospace; font-size:14px; font-weight:700; color:#fff; margin-bottom:4px; }
+.tool-desc { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--muted); }
+
+/* ── ANIME PAGE ── */
+.anime-header-card { margin:14px 14px 0; background:linear-gradient(135deg,#0a1830,#0d2040 60%,#102248); border:1px solid var(--border2); border-radius:14px; padding:16px 18px; display:flex; align-items:center; gap:14px; position:relative; overflow:hidden; }
+.anime-header-card::before { content:''; position:absolute; inset:-1px; border-radius:15px; background:linear-gradient(90deg,var(--blue2),var(--cyan),var(--blue2)); background-size:200% 100%; z-index:-1; animation:borderMove 3s linear infinite; opacity:0.5; }
+.anime-play-icon { width:52px; height:52px; background:linear-gradient(135deg,#1a56db,#2a7ef5); border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.anime-header-title { font-family:'Orbitron',monospace; font-size:16px; font-weight:700; color:#fff; letter-spacing:1px; }
+.anime-header-sub { font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--muted); margin-top:3px; }
+
+.anime-search-wrap { margin:12px 14px 0; display:flex; gap:10px; }
+.anime-search-input { flex:1; background:rgba(0,10,30,0.6); border:1px solid var(--border2); border-radius:10px; padding:13px 16px; font-family:'Share Tech Mono',monospace; font-size:13px; color:var(--text); outline:none; transition:border-color 0.3s; }
+.anime-search-input::placeholder { color:var(--muted); }
+.anime-search-input:focus { border-color:var(--blue2); }
+.anime-search-btn { width:48px; height:48px; background:linear-gradient(135deg,#1a56db,#2a7ef5); border:none; border-radius:10px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; box-shadow:0 4px 14px rgba(26,86,219,0.4); }
+
+.trending-title { margin:18px 14px 12px; display:flex; align-items:center; gap:10px; }
+.trending-bar { width:4px; height:20px; background:var(--blue2); border-radius:2px; }
+.trending-fire { font-size:18px; }
+.trending-text { font-family:'Orbitron',monospace; font-size:14px; font-weight:700; color:#fff; letter-spacing:1px; }
+
+.anime-grid { margin:0 14px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.anime-card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; cursor:pointer; transition:transform 0.15s,box-shadow 0.2s; position:relative; }
+.anime-card:active { transform:scale(0.97); }
+.anime-card:hover { box-shadow:0 0 18px rgba(26,107,219,0.3); border-color:var(--blue); }
+.anime-card-img { width:100%; aspect-ratio:2/3; object-fit:cover; display:block; }
+.anime-rating { position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.75); border-radius:6px; padding:3px 7px; display:flex; align-items:center; gap:4px; backdrop-filter:blur(4px); }
+.anime-rating svg { color:#f5a623; }
+.anime-rating span { font-family:'Share Tech Mono',monospace; font-size:11px; color:#fff; }
+.anime-info { padding:10px 10px 12px; }
+.anime-name { font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; color:#fff; margin-bottom:3px; line-height:1.2; }
+.anime-meta { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--muted); display:flex; justify-content:space-between; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:420px; background:rgba(14,17,23,0.97); border-top:1px solid var(--border); display:flex; justify-content:space-around; align-items:center; padding:10px 0 18px; z-index:150; backdrop-filter:blur(10px); }
+.nav-item { display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; color:var(--muted); transition:color 0.2s; }
+.nav-item.active { color:var(--blue2); }
+.nav-item.active svg { filter:drop-shadow(0 0 5px rgba(42,126,245,0.8)); }
+.nav-label { font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:0.5px; }
+
+/* Toast */
+.toast { position:fixed; top:70px; left:50%; transform:translateX(-50%) translateY(-20px); background:linear-gradient(90deg,#0a2040,#0d3060); border:1px solid var(--blue2); border-radius:10px; padding:10px 20px; font-family:'Share Tech Mono',monospace; font-size:12px; color:var(--cyan); opacity:0; transition:all 0.3s; z-index:1000; white-space:nowrap; box-shadow:0 4px 20px rgba(0,100,255,0.3); pointer-events:none; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+body::after { content:''; position:fixed; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.02) 2px,rgba(0,0,0,0.02) 4px); pointer-events:none; z-index:9999; }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ── SIDEBAR DRAWER ── -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <img class="drawer-header-img" src="https://i.ibb.co.com/7xmBj60j/file-0000000069e47207ae9074389b43bbac.png" alt="bg">
+    <div class="drawer-header-overlay"></div>
+    <div class="drawer-header-content">
+      <div class="drawer-app-name">Spark Go</div>
+      <div class="drawer-user-info">#BL4CK HOLE ${USERNAME} - ${DISPLAYROLE}</div>
+    </div>
+  </div>
+  <div class="drawer-menu">
+    <div class="drawer-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Tentang Apps
+    </div>
+    <div class="drawer-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      My Account
+    </div>
+    <div class="drawer-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      Database User
+    </div>
+    <div class="drawer-item">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout System
+    </div>
+    <div class="drawer-divider"></div>
+    <div class="drawer-credits">
+      <div class="drawer-credits-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Credits Developer
+      </div>
+      <div class="drawer-credit-line">@ZamsLikeCrash <span>[ Developer ]</span></div>
+      <div class="drawer-credit-line">@AlwaysZamsCrash <span>[ My Chanels ]</span></div>
+      <div class="drawer-credit-line">@KeiraaKaramoy_bot <span>[ My Bot Limit ]</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="icon-btn" onclick="openDrawer()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </div>
+    <span class="topbar-title" id="pageTitle">Dashboard</span>
+  </div>
+  <div class="topbar-right">
+    <div class="icon-btn bell-dot">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </div>
+    <div class="profile-circle">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4a9eff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+    </div>
+    <div class="icon-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: HOME ══ -->
+<div class="page active" id="page-home">
+  <div class="welcome-card">
+    <div class="wc-top">
+      <div class="wc-app-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </div>
+      <div>
+        <div class="wc-label">Welcome back</div>
+        <div class="wc-title">XWORM &ndash; XX Dashboard</div>
+      </div>
+    </div>
+    <div class="wc-stats">
+      <div class="stat-box">
+        <div class="stat-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Online Users
+        </div>
+        <div class="stat-val">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Connections
+        </div>
+        <div class="stat-val">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="sec-title">Latest News</div>
+  <div class="slider-wrap">
+    <div class="slider-track" id="sliderTrack">
+      <div class="slide"><img src="https://i.ibb.co.com/qMyzwfW7/Sinopsis-Anime-Blue-Lock.jpg" alt="s1"><div class="slide-overlay"></div><div class="slide-info"><div class="slide-title">Xworm &ndash; Xx Release</div><div class="slide-sub">Contact Dev @KapotidOfficial</div></div></div>
+      <div class="slide"><img src="https://i.ibb.co.com/sdHcqPqK/orig-blue-lock-cover.jpg" alt="s2"><div class="slide-overlay"></div><div class="slide-info"><div class="slide-title">New Feature Update</div><div class="slide-sub">Version 2.0 Now Available</div></div></div>
+      <div class="slide"><img src="https://i.ibb.co.com/SXwpKv8Z/hq720.jpg" alt="s3"><div class="slide-overlay"></div><div class="slide-info"><div class="slide-title">Global Network Active</div><div class="slide-sub">Stable Connection Established</div></div></div>
+    </div>
+    <button class="slider-btn prev" onclick="changeSlide(-1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <button class="slider-btn next" onclick="changeSlide(1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <div class="slider-dots"><div class="dot active" onclick="goSlide(0)"></div><div class="dot" onclick="goSlide(1)"></div><div class="dot" onclick="goSlide(2)"></div></div>
+  </div>
+  <div class="sec-title">Account Statistics</div>
+  <div class="stats-grid">
+    <div class="acc-card"><div class="acc-icon blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2a7ef5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><div class="acc-label">Username</div><div class="acc-val blue">Kapot</div></div></div>
+    <div class="acc-card"><div class="acc-icon red"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e84040" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div><div><div class="acc-label">Role</div><div class="acc-val red">OWNER</div></div></div>
+    <div class="acc-card full"><div class="acc-icon orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><div class="acc-label">Account Expires</div><div class="acc-val orange">2053-06-06</div></div></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: WHATSAPP ══ -->
+<div class="page" id="page-whatsapp">
+  <div class="profile-hero">
+    <div class="hero-fallback"></div>
+    <div class="yt-bg"><iframe src="https://www.youtube.com/embed/VNcVr933JU8?autoplay=1&mute=1&loop=1&playlist=VNcVr933JU8&controls=0&showinfo=0&rel=0&disablekb=1&modestbranding=1" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>
+    <div class="hero-grid"></div><div class="hero-glow"></div><div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="profile-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</div>
+      <div class="avatar-ring"><img src="https://i.ibb.co.com/7xmBj60j/file-0000000069e47207ae9074389b43bbac.png" alt="Avatar"></div>
+      <div class="hero-username">${username}</div>
+      <div class="hero-badges"><span class="badge-role">ROLE : ${displayRole}</span><span class="badge-exp">EXPIRED : ${formattedTime}</span></div>
+    </div>
+    <div class="hero-dots"><div class="h-dot active"></div><div class="h-dot"></div><div class="h-dot"></div></div>
+  </div>
+  <div class="bug-card">
+    <div class="bug-icon-wrap"><svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></div>
+    <div><div class="bug-title">BUG WHATSAPP</div><div class="bug-status">Status: <span class="active-txt">Active</span> | Method: 4 Available</div></div>
+    <div class="bug-dots"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></div>
+  </div>
+  <div class="form-section">
+    <div class="corner-dot tl"></div><div class="corner-dot tr"></div><div class="corner-dot bl"></div><div class="corner-dot br"></div>
+    <div class="field-label">TARGET NUMBER</div>
+    <div class="field-wrap">
+      <input class="field-input" type="tel" id="targetNumber" placeholder="628xxxxxxxxxx" maxlength="20">
+      <div class="field-corner"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81 19.79 19.79 0 01.28 2.18 2 2 0 012.28 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.16 6.16l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></div>
+    </div>
+    <div class="field-label">SELECT METHOD</div>
+    <div class="method-wrap">
+      <div class="method-select-btn" id="methodBtn" onclick="toggleMethod()">
+        <span id="methodText">Crash Ui System</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="method-list-wrap" id="methodList">
+        <div class="method-list-item active" onclick="pickMethod(this,'Crash Ui System')">Crash Ui System</div>
+        <div class="method-list-item" onclick="pickMethod(this,'Delay Invisible')">Delay Invisible</div>
+        <div class="method-list-item" onclick="pickMethod(this,'Forclose – Keiraa')">Forclose &ndash; Keiraa</div>
+        <div class="method-list-item" onclick="pickMethod(this,'XKill Device')">XKill Device</div>
+      </div>
+    </div>
+    <button class="send-btn" onclick="sendBug()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      Send Bug
+    </button>
+  </div>
+</div>
+
+<!-- ══ PAGE: TOOLS ══ -->
+<div class="page" id="page-tools">
+  <div class="misc-card">
+    <div class="misc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+    <div class="misc-info"><div class="misc-title">Misc Tools</div><div class="misc-sub">Advanced Security Suite</div></div>
+    <div class="misc-role-badge">${displayRole}</div>
+  </div>
+  <div class="tools-grid">
+    <div class="tool-card" onclick="showToast('Spamer - Coming Soon','#2a7ef5')"><div class="tool-icon-wrap blue"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="tool-name">Spamer</div><div class="tool-desc">Attack Tools</div></div>
+    <div class="tool-card" onclick="showToast('Network - Coming Soon','#2a7ef5')"><div class="tool-icon-wrap blue"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0114.08 0"/><path d="M1.42 9a16 16 0 0121.16 0"/><path d="M8.53 16.11a6 6 0 016.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div><div class="tool-name">Network</div><div class="tool-desc">WiFi &amp; Spam</div></div>
+    <div class="tool-card" onclick="showToast('OSINT - Coming Soon','#2a7ef5')"><div class="tool-icon-wrap blue"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div class="tool-name">OSINT</div><div class="tool-desc">Investigation</div></div>
+    <div class="tool-card" onclick="showToast('Downloader - Coming Soon','#2a7ef5')"><div class="tool-icon-wrap blue"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div><div class="tool-name">Downloader</div><div class="tool-desc">Social Media</div></div>
+    <div class="tool-card" onclick="showToast('Utils - Coming Soon','#2a7ef5')"><div class="tool-icon-wrap blue"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg></div><div class="tool-name">Utils</div><div class="tool-desc">Helper Tools</div></div>
+    <div class="tool-card" onclick="showToast('Booster - Coming Soon','#2a7ef5')"><div class="tool-icon-wrap blue"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div class="tool-name">Booster</div><div class="tool-desc">Optimize</div></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: ANIME ══ -->
+<div class="page" id="page-anime">
+  <div class="anime-header-card">
+    <div class="anime-play-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    <div><div class="anime-header-title">ANIME STATION</div><div class="anime-header-sub">Streaming &amp; Database System</div></div>
+  </div>
+  <div class="anime-search-wrap">
+    <input class="anime-search-input" type="text" placeholder="Cari anime (Naruto, One Piece)...">
+    <button class="anime-search-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+  </div>
+  <div class="trending-title">
+    <div class="trending-bar"></div>
+    <span class="trending-fire">🔥</span>
+    <span class="trending-text">TRENDING NOW</span>
+  </div>
+  <div class="anime-grid">
+    <div class="anime-card">
+      <img class="anime-card-img" src="https://i.ibb.co.com/cpnm9DS/025a71.jpg" alt="Naruto">
+      <div class="anime-rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="#f5a623" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>8.57</span></div>
+      <div class="anime-info"><div class="anime-name">Naruto</div><div class="anime-meta"><span>2002</span><span>TV</span></div></div>
+    </div>
+    <div class="anime-card">
+      <img class="anime-card-img" src="https://i.ibb.co.com/1tSL4jFt/MV5-BMWU1-OGEw-Nm-Qt-NGM3-MS00-YTYy-LThm-Ym-Mt-N2-Fj-Yz-Qz-Nz-Nm-NTE0-Xk-Ey-Xk-Fqc-Gc-V1-FMjpg-UX1000.jpg" alt="Demon Slayer">
+      <div class="anime-rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="#f5a623" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>8.62</span></div>
+      <div class="anime-info"><div class="anime-name">Demon Slayer</div><div class="anime-meta"><span>2019</span><span>TV</span></div></div>
+    </div>
+    <div class="anime-card">
+      <img class="anime-card-img" src="https://i.ibb.co.com/p6JK7rpj/MV5-BMTNj-NGU4-NTUt-Ym-Vj-My00-Yj-Ri-LTkx-MWUt-Nz-Zk-MDNi-Yj-Zh-Nm-Vi-Xk-Ey-Xk-Fqc-Gc-V1.jpg" alt="One Piece">
+      <div class="anime-rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="#f5a623" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>9.11</span></div>
+      <div class="anime-info"><div class="anime-name">One Piece</div><div class="anime-meta"><span>1999</span><span>TV</span></div></div>
+    </div>
+    <div class="anime-card">
+      <img class="anime-card-img" src="https://i.ibb.co.com/ccKjBDyD/MV5-BNz-Mw-OGQ5-MWIt-Nz-E3-My00-ZDYy-LTk4-Nz-At-ZWIy-YWI0-NTZh-Yz-Y0-Xk-Ey-Xk-Fqc-Gc-V1.jpg" alt="One Punch Man">
+      <div class="anime-rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="#f5a623" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>8.48</span></div>
+      <div class="anime-info"><div class="anime-name">One Punch Man</div><div class="anime-meta"><span>2015</span><span>TV</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="switchPage('home',this,'Dashboard')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span class="nav-label">Home</span>
+  </div>
+  <div class="nav-item" onclick="switchPage('whatsapp',this,'Bug WhatsApp')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span class="nav-label">WhatsApp</span>
+  </div>
+  <div class="nav-item" onclick="switchPage('tools',this,'Misc Tools')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+    <span class="nav-label">Tools</span>
+  </div>
+  <div class="nav-item" onclick="switchPage('anime',this,'Anime Station')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    <span class="nav-label">Anime</span>
+  </div>
+</div>
+
+<script>
+// ── DRAWER ──
+function openDrawer() {
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+}
+function closeDrawer() {
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+}
+
+// ── PAGE SWITCH ──
+function switchPage(pageId, el, title) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('pageTitle').textContent = title;
+  window.scrollTo(0,0);
+}
+
+// ── SLIDER ──
+let current = 0;
+const total = 3;
+const track = document.getElementById('sliderTrack');
+const dots = document.querySelectorAll('.dot');
+function updateSlider() { track.style.transform=`translateX(-${current*100}%)`; dots.forEach((d,i)=>d.classList.toggle('active',i===current)); }
+function changeSlide(dir) { current=(current+dir+total)%total; updateSlider(); }
+function goSlide(idx) { current=idx; updateSlider(); }
+setInterval(()=>changeSlide(1),3500);
+let startX=0;
+track.addEventListener('touchstart',e=>startX=e.touches[0].clientX,{passive:true});
+track.addEventListener('touchend',e=>{ const d=startX-e.changedTouches[0].clientX; if(Math.abs(d)>40)changeSlide(d>0?1:-1); });
+
+// ── METHOD SELECT ──
+let selectedMethod = 'Crash Ui System';
+function toggleMethod() {
+  const btn = document.getElementById('methodBtn');
+  const list = document.getElementById('methodList');
+  btn.classList.toggle('expanded');
+  list.classList.toggle('open');
+}
+function pickMethod(el, val) {
+  selectedMethod = val;
+  document.getElementById('methodText').textContent = val;
+  document.querySelectorAll('.method-list-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('methodBtn').classList.remove('expanded');
+  document.getElementById('methodList').classList.remove('open');
+}
+
+// ── SEND BUG ──
+function sendBug() {
+  const num = document.getElementById('targetNumber').value.trim();
+  if (!num) { showToast('⚠ Enter target number!','#ffaa00'); return; }
+  if (!num.startsWith('62')||num.length<10) { showToast('⚠ Invalid number format!','#ff4444'); return; }
+  showToast('✓ Bug sent to '+num,'#00e676');
+}
+
+// ── TOAST ──
+function showToast(msg, color) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.color = color||'var(--cyan)';
+  t.style.borderColor = color||'var(--blue2)';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+document.getElementById('targetNumber').addEventListener('input',function(){this.value=this.value.replace(/[^0-9]/g,'');});
+</script>
+</body>
+</html>
